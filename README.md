@@ -1,13 +1,24 @@
-# Heartbeat VAD Service
+# Frontier Audio
 
-An always-on Android Foreground Service that streams microphone PCM audio through the Silero-based `android-vad` detector to flag human speech. Tuned for Samsung Galaxy Tab S6 Lite (Android 13/14) with `minSdk 26`, `targetSdk 34`, and `android:foregroundServiceType="microphone"`.
+An Android prototype for listening for speech, identifying an enrolled speaker and streaming selected audio for transcription.
 
-## Gradle & Build
+## Audio path
 
-1. Ensure Android Studio Iguana+ with the Android Gradle Plugin 8.5.x.
-2. Open the repository (`com.frontieraudio.heartbeat`).
-3. Sync Gradle, then build & deploy the `app` module to the device.
-4. On first launch grant `RECORD_AUDIO` and (Android 13+) `POST_NOTIFICATIONS`.
+1. AudioRecord captures 16 kHz mono PCM in 512-sample frames (32 ms).
+2. Silero detects speech. The segment assembler retains a short pre-roll so the first syllable survives the transition.
+3. Picovoice Eagle checks the enrolled voice. Cartesia handles cloud transcription when configured.
+
+The project targets API 34 and supports API 26 and up. The original test device was a Samsung Galaxy Tab S6 Lite. The idle CPU goal is below 2%. Device measurements depend on the hardware, Android version and service configuration.
+
+## Build a local debug APK
+
+Use JDK 17, Android SDK 34 and the included Gradle wrapper. Set ANDROID_HOME or configure sdk.dir in local.properties. Supply PICOVOICE_ACCESS_KEY in your **user-level** Gradle properties (typically ~/.gradle/gradle.properties). CARTESIA_API_KEY is optional for local testing. The Gradle environment variables ORG_GRADLE_PROJECT_PICOVOICE_ACCESS_KEY and ORG_GRADLE_PROJECT_CARTESIA_API_KEY also work.
+
+Run `./gradlew :app:assembleDebug`, then `./gradlew :app:installDebug` on an authorized test device. Open the app and grant the microphone and notification permissions when prompted.
+
+## Privacy and limitations
+
+Use test keys only. BuildConfig values can be recovered from an APK. Keep builds containing credentials private. Cloud transcription sends audio to a provider. Test with consenting speakers and keep recordings, traces and logs out of version control.
 
 ## Runtime Behavior
 

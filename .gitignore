@@ -36,3 +36,10 @@ release/
 .DS_Store
 Thumbs.db
 
+
+# Local device measurements can contain personal data.
+/batterystats*.txt
+/logcat*.txt
+/simpleperf*.txt
+/vad_speech_timestamps.txt
+*.perfetto-trace
